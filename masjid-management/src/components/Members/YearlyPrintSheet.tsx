@@ -1,6 +1,6 @@
 import { createPortal } from 'react-dom';
 import BrandMark from '../BrandMark';
-import type { YearlyScheduleMember } from '../../services/api';
+import type { Contact, YearlyScheduleMember } from '../../services/api';
 
 // The yearly food time table as one printed A4 page (or "Save as PDF" from the
 // same print dialog) - the layout of the Excel sheet the committee used to
@@ -12,7 +12,15 @@ import type { YearlyScheduleMember } from '../../services/api';
 // #root and show only this sheet (the same approach as TransactionReceipt).
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-export default function YearlyPrintSheet({ year, members, phones }: { year: number; members: YearlyScheduleMember[]; phones: Map<string, string> }) {
+// Who to call, as Settings > Help shows them (only the ones with a number).
+const GROUPS: { key: Contact['group_key']; label: string }[] = [
+  { key: 'muaddin', label: 'Muaddin' },
+  { key: 'committee', label: 'Masjid committee' },
+  { key: 'query', label: 'Queries (this app)' },
+];
+
+export default function YearlyPrintSheet({ year, members, phones, contacts }: { year: number; members: YearlyScheduleMember[]; phones: Map<string, string>; contacts: Contact[] }) {
+  const groups = GROUPS.map((g) => ({ ...g, list: contacts.filter((c) => c.group_key === g.key && c.phone) })).filter((g) => g.list.length);
   const anyPhone = members.some((m) => phones.get(String(m.id)));
   return createPortal(
     <div className="yearly-print-sheet" aria-hidden="true">
@@ -46,6 +54,18 @@ export default function YearlyPrintSheet({ year, members, phones }: { year: numb
           ))}
         </tbody>
       </table>
+      {groups.length > 0 && (
+        <section className="yp-contacts">
+          {groups.map((g) => (
+            <div key={g.key} className="yp-contact-box">
+              <b>{g.label}</b>
+              {g.list.map((c) => (
+                <span key={c.id} className="yp-contact"><span>{c.name}</span><strong>{c.phone}</strong></span>
+              ))}
+            </div>
+          ))}
+        </section>
+      )}
       <footer className="yp-foot">
         <span><i className="yp-two-key" /> two turns in the month</span>
         <span>Printed {new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}</span>

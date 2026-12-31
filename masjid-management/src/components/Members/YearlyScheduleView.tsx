@@ -3,7 +3,7 @@ import { Table, Button, Alert, Spin, Tooltip } from 'antd';
 import { LeftOutlined, RightOutlined, PrinterOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { TableRef } from 'antd/es/table';
-import { getYearlySchedule, getMasjidToday, getMembers, type YearlyScheduleMember } from '../../services/api';
+import { getYearlySchedule, getMasjidToday, getMembers, getContacts, type Contact, type YearlyScheduleMember } from '../../services/api';
 import YearlyPrintSheet from './YearlyPrintSheet';
 import './YearlyScheduleView.css';
 
@@ -21,13 +21,18 @@ export default function YearlyScheduleView() {
   // Print / Save as PDF: the phones come from the members list (fetched once, when first asked).
   const [phones, setPhones] = useState<Map<string, string> | null>(null);
   const [printing, setPrinting] = useState(false);
+  const [contacts, setContacts] = useState<Contact[] | null>(null);
   const printSheet = async () => {
     setPrinting(true);
     try {
-      if (!phones) {
-        const list = await getMembers().catch(() => []);
-        setPhones(new Map(list.map((m) => [String(m.id), m.phone || ''])));
-      }
+      // Homes' phones: logged-in only (GET /api/members needs a login - a guest's sheet has no phone column).
+      // Who to call (Settings > Help: Muaddin, Masjid committee, About this app): public, as in Settings.
+      const [list, who] = await Promise.all([
+        phones ? null : getMembers().catch(() => []),
+        contacts ? null : getContacts().catch(() => []),
+      ]);
+      if (list) setPhones(new Map(list.map((m) => [String(m.id), m.phone || ''])));
+      if (who) setContacts(who);
     } finally {
       // Let the sheet render with the phones, then open the print dialog.
       setTimeout(() => { setPrinting(false); window.print(); }, 60);
@@ -162,7 +167,7 @@ export default function YearlyScheduleView() {
         </span>
       </div>
 
-      {!loading && members.length > 0 && <YearlyPrintSheet year={year} members={members} phones={phones || new Map()} />}
+      {!loading && members.length > 0 && <YearlyPrintSheet year={year} members={members} phones={phones || new Map()} contacts={contacts || []} />}
 
       {error && <Alert message="Could not load the schedule" description={error} type="error" showIcon />}
 

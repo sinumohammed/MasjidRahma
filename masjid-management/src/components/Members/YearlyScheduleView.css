@@ -211,6 +211,36 @@
   .yp-table tr {
     break-inside: avoid;
   }
+  .yp-contacts {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .yp-contact-box {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    border: 1px solid #9a9a9a;
+    padding: 6px 8px;
+    font-size: 11px;
+    break-inside: avoid;
+  }
+  .yp-contact-box > b {
+    color: #0f6b52;
+    font-size: 11.5px;
+    border-bottom: 1px solid #d8efe4;
+    padding-bottom: 2px;
+    margin-bottom: 2px;
+  }
+  .yp-contact {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .yp-contact strong {
+    white-space: nowrap;
+  }
   .yp-foot {
     display: flex;
     gap: 12px;

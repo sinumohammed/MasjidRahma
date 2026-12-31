@@ -2082,7 +2082,9 @@ function validateDuesStart(duesStartYear, duesStartMonthIndex) {
   );
 }
 
-app.get('/api/members', async (req, res) => {
+// 31 Dec: logged-in only (members and admin) - the list holds every home's phone number.
+// Guests still see today's home (/api/members/today) and the yearly schedule (names, no phones).
+app.get('/api/members', requireAuth, async (req, res) => {
   try {
     const members = await dbAll(
       `SELECT m.*, COUNT(ps.id) > 0 AS "hasPushSubscription"
