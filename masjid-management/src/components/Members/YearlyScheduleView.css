@@ -238,6 +238,11 @@
     justify-content: space-between;
     gap: 8px;
   }
+  .yp-blank {
+    flex: 0 0 38%;
+    border-bottom: 1px solid #555;
+    margin-bottom: 2px;
+  }
   .yp-contact strong {
     white-space: nowrap;
   }

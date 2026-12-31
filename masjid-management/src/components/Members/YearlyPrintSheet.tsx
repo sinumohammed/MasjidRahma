@@ -12,15 +12,15 @@ import type { Contact, YearlyScheduleMember } from '../../services/api';
 // #root and show only this sheet (the same approach as TransactionReceipt).
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-// Who to call, as Settings > Help shows them (only the ones with a number).
+// Who to call, as Settings > Help shows them. A contact with no number yet (Nil) gets a blank line to write it by hand.
 const GROUPS: { key: Contact['group_key']; label: string }[] = [
   { key: 'muaddin', label: 'Muaddin' },
   { key: 'committee', label: 'Masjid committee' },
-  { key: 'query', label: 'Queries (this app)' },
+  { key: 'query', label: 'About this app' },
 ];
 
 export default function YearlyPrintSheet({ year, members, phones, contacts }: { year: number; members: YearlyScheduleMember[]; phones: Map<string, string>; contacts: Contact[] }) {
-  const groups = GROUPS.map((g) => ({ ...g, list: contacts.filter((c) => c.group_key === g.key && c.phone) })).filter((g) => g.list.length);
+  const groups = GROUPS.map((g) => ({ ...g, list: contacts.filter((c) => c.group_key === g.key) })).filter((g) => g.list.length);
   const anyPhone = members.some((m) => phones.get(String(m.id)));
   return createPortal(
     <div className="yearly-print-sheet" aria-hidden="true">
@@ -60,7 +60,7 @@ export default function YearlyPrintSheet({ year, members, phones, contacts }: { 
             <div key={g.key} className="yp-contact-box">
               <b>{g.label}</b>
               {g.list.map((c) => (
-                <span key={c.id} className="yp-contact"><span>{c.name}</span><strong>{c.phone}</strong></span>
+                <span key={c.id} className="yp-contact"><span>{c.name}</span>{c.phone ? <strong>{c.phone}</strong> : <i className="yp-blank" />}</span>
               ))}
             </div>
           ))}
