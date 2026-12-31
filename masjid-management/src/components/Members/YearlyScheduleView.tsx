@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Table, Button, Alert, Spin, Tooltip } from 'antd';
-import { LeftOutlined, RightOutlined } from '@ant-design/icons';
+import { LeftOutlined, RightOutlined, PrinterOutlined } from '@ant-design/icons';
 import type { ColumnsType } from 'antd/es/table';
 import type { TableRef } from 'antd/es/table';
-import { getYearlySchedule, getMasjidToday, type YearlyScheduleMember } from '../../services/api';
+import { getYearlySchedule, getMasjidToday, getMembers, type YearlyScheduleMember } from '../../services/api';
+import YearlyPrintSheet from './YearlyPrintSheet';
 import './YearlyScheduleView.css';
 
 const MONTH_LABELS = [
@@ -17,6 +18,21 @@ export default function YearlyScheduleView() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const tableRef = useRef<TableRef>(null);
+  // Print / Save as PDF: the phones come from the members list (fetched once, when first asked).
+  const [phones, setPhones] = useState<Map<string, string> | null>(null);
+  const [printing, setPrinting] = useState(false);
+  const printSheet = async () => {
+    setPrinting(true);
+    try {
+      if (!phones) {
+        const list = await getMembers().catch(() => []);
+        setPhones(new Map(list.map((m) => [String(m.id), m.phone || ''])));
+      }
+    } finally {
+      // Let the sheet render with the phones, then open the print dialog.
+      setTimeout(() => { setPrinting(false); window.print(); }, 60);
+    }
+  };
 
   useEffect(() => {
     const load = async () => {
@@ -120,10 +136,15 @@ export default function YearlyScheduleView() {
           <h1 className="m-page-title">Yearly Schedule</h1>
           <span className="m-page-sub">Each household's food-duty days, month by month</span>
         </div>
+        <div className="yearly-schedule-tools">
         <div className="yearly-schedule-year-nav m-card">
           <Button type="text" icon={<LeftOutlined />} onClick={() => setYear((y) => y - 1)} aria-label="Previous year" />
           <span className="yearly-schedule-year">{year}</span>
           <Button type="text" icon={<RightOutlined />} onClick={() => setYear((y) => y + 1)} aria-label="Next year" />
+        </div>
+        <Button icon={<PrinterOutlined />} onClick={printSheet} loading={printing} disabled={loading || !members.length} className="yearly-schedule-print">
+          Print / PDF
+        </Button>
         </div>
       </div>
 
@@ -140,6 +161,8 @@ export default function YearlyScheduleView() {
           <span className="yearly-schedule-swapped-away">12</span> swapped away
         </span>
       </div>
+
+      {!loading && members.length > 0 && <YearlyPrintSheet year={year} members={members} phones={phones || new Map()} />}
 
       {error && <Alert message="Could not load the schedule" description={error} type="error" showIcon />}
 

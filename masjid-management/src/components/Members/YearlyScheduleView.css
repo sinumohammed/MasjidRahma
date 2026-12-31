@@ -1,3 +1,11 @@
+.yearly-schedule-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
 .yearly-schedule-year-nav {
   display: flex;
   align-items: center;
@@ -102,4 +110,122 @@
 
 .yearly-schedule-page .ant-table-thead > tr > th:first-child {
   text-align: left;
+}
+
+/* Print / PDF: the yearly sheet (YearlyPrintSheet.tsx) - hidden on screen, the
+   only thing printed. One A4 portrait page, Excel-sheet look. */
+.yearly-print-sheet {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+  html,
+  body {
+    height: auto !important;
+    background: #fff !important;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #root {
+    display: none !important;
+  }
+  .yearly-print-sheet,
+  .yearly-print-sheet * {
+    visibility: visible;
+  }
+  .yearly-print-sheet {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    position: static;
+    color: #111;
+    font-family: 'Noto Sans Malayalam', 'Manjari', system-ui, sans-serif;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .yp-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .yp-title {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    text-align: center;
+  }
+  .yp-title b {
+    font-size: 22px;
+    letter-spacing: 0.3px;
+  }
+  .yp-title small {
+    font-size: 11px;
+    color: #555;
+  }
+  .yp-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 11px;
+  }
+  .yp-table th,
+  .yp-table td {
+    border: 1px solid #9a9a9a;
+    padding: 5px 2px;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .yp-table thead th {
+    background: #d8efe4;
+    color: #0f6b52;
+    font-weight: 700;
+  }
+  .yp-table tbody tr:nth-child(even) td {
+    background: #f7f7f7;
+  }
+  .yp-table .yp-no {
+    width: 38px;
+    font-weight: 700;
+  }
+  .yp-table .yp-name {
+    width: 26%;
+    text-align: left;
+    padding-left: 5px;
+    text-overflow: ellipsis;
+  }
+  .yp-table .yp-phone {
+    width: 13%;
+    font-weight: 600;
+  }
+  .yp-table td.yp-two,
+  .yp-two-key {
+    background: #fff15a !important;
+  }
+  .yp-table tr {
+    break-inside: avoid;
+  }
+  .yp-foot {
+    display: flex;
+    gap: 12px;
+    padding: 0 2px;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 10px;
+    color: #555;
+  }
+  .yp-two-key {
+    display: inline-block;
+    width: 12px;
+    height: 10px;
+    border: 1px solid #9a9a9a;
+    vertical-align: middle;
+    margin-right: 4px;
+  }
 }

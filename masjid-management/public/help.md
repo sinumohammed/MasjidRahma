@@ -37,6 +37,7 @@ Tap the card to open the Yearly Schedule.
 ## The yearly schedule
 Yearly Schedule (Schedule tab on a phone) shows every home's food-duty days, month by month. Use the arrows to see the previous or next year. Swapped days are marked "Swapped away" or "Swapped in" - point at or tap a day to see the details.
 Only Regular members are in the food rotation; Non-Rotation members have no food duty.
+Print / PDF (beside the year) makes the Food Time Table of that year on one A4 page - Sl No, each home, its day in every month and its phone number, with a month of two turns shaded yellow - like the Excel sheet. Choose your printer, or "Save as PDF" in the print window to share it on WhatsApp. A link straight to the schedule: add ?view=yearly-schedule to the app's address.
 
 ## Set a reminder for your turn
 Roles: member
